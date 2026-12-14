@@ -44,8 +44,9 @@ jobs:
           META_IG_ID: ${{ secrets.META_IG_ID }}
       - name: Post what is due
         if: ${{ !inputs.verify && github.event.schedule != '5 16 * * 1' }}
-        run: python3 tools/meta/post.py ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
+        run: python3 tools/meta/post.py ${ONLY:+--only "$ONLY"}
         env:
+          ONLY: ${{ inputs.only }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
           META_IG_ID: ${{ secrets.META_IG_ID }}
@@ -57,6 +58,12 @@ jobs:
             git config user.email "bot@releasereadyhq.com"
             git add tools/meta/state.json
             git commit -m "Meta: record posted [skip ci]"
-            git pull --rebase origin main
-            git push
+            # try hard: a post that went out but was not recorded would be posted again on the next run
+            for i in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin main && git push; then exit 0; fi
+              git rebase --abort 2>/dev/null || true
+              sleep $((i * 15))
+            done
+            echo "::error::Posted, but it could not be recorded. Add it to tools/meta/state.json before the next run."
+            exit 1
           fi
