@@ -4,9 +4,9 @@ name: Post to Instagram and Facebook
 # Every Monday 8:05 AM Pacific it only checks that the Meta keys still work (a red run means: get a new token).
 # GitHub's timer can run a few minutes late; the script posts anything due in the last 24 hours.
 on:
-  schedule:
-    - cron: "7,22,37,52 * * * *"
-    - cron: "5 16 * * 1"
+  # Schedule turned off 2026-12-16: this poster has no Meta keys here, so every timed run failed and emailed.
+  # Release Ready posts now go out from the codeisb poster (mtduong8/codeisb, tools/meta). Do not re-add a
+  # schedule here unless the keys are added to this repo, or posts would go out twice.
   workflow_dispatch:
     inputs:
       verify:
